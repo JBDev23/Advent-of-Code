@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OG_FONTS } from "@/lib/og-fonts";
 
 export const alt =
   "Advent of Code 2026 — Visualizador interactivo y soluciones en Python por JBDev23";
@@ -40,7 +41,8 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           backgroundColor: "#c81e25",
           padding: "48px",
-          fontFamily: "sans-serif",
+          fontFamily: "Space Grotesk",
+          fontWeight: 700,
           color: "#121212",
         }}
       >
@@ -107,10 +109,11 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "baseline",
               gap: "20px",
-              fontSize: "84px",
-              fontWeight: 900,
+              fontFamily: "Anton",
+              fontSize: "92px",
+              fontWeight: 400,
               lineHeight: 1,
-              letterSpacing: "-0.02em",
+              letterSpacing: "0.01em",
               textTransform: "uppercase",
             }}
           >
@@ -190,6 +193,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: OG_FONTS },
   );
 }

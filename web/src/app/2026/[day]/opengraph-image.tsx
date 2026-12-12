@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getAllChallenges2026, getChallengeMeta } from "@/lib/challenges";
+import { OG_FONTS } from "@/lib/og-fonts";
 
 export const alt = "Reto de Advent of Code 2026 — Visualizador · JBDev23";
 export const size = {
@@ -120,7 +121,8 @@ export default async function DayOpenGraphImage({
           justifyContent: "space-between",
           backgroundColor: palette.bg,
           padding: "48px",
-          fontFamily: "sans-serif",
+          fontFamily: "Space Grotesk",
+          fontWeight: 700,
           color: "#121212",
         }}
       >
@@ -202,10 +204,11 @@ export default async function DayOpenGraphImage({
           <div
             style={{
               display: "flex",
-              fontSize: "74px",
-              fontWeight: 900,
+              fontFamily: "Anton",
+              fontSize: "82px",
+              fontWeight: 400,
               lineHeight: 1.02,
-              letterSpacing: "-0.02em",
+              letterSpacing: "0.01em",
               textTransform: "uppercase",
               color: "#121212",
             }}
@@ -285,6 +288,6 @@ export default async function DayOpenGraphImage({
         </div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: OG_FONTS },
   );
 }

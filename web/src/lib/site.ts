@@ -1,9 +1,9 @@
 export const SITE_NAME = "Advent of Code 2026 · JBDev23";
 export const SITE_SHORT_NAME = "AoC 2026";
 export const SITE_DEFAULT_TITLE =
-  "Advent of Code 2026 — Visualizador Interactivo · JBDev23";
+  "Advent of Code 2026 — Visualizador · JBDev23";
 export const SITE_DESCRIPTION =
-  "Explora los 12 retos de Advent of Code 2026 con visualizaciones interactivas paso a paso, enunciados en español y soluciones comentadas en Python, por JBDev23.";
+  "Explora los 12 retos de Advent of Code 2026 con visualizaciones paso a paso, enunciados en español y soluciones Python.";
 export const SITE_AUTHOR_NAME = "JBDev23";
 export const SITE_AUTHOR_URL = "https://www.jbdev23.com/es";
 export const SITE_LOCALE = "es_ES";
