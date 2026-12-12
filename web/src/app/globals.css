@@ -1,0 +1,691 @@
+@import "tailwindcss";
+
+:root {
+  /* Christmas Neo-Brutalist Shell Tokens (WCAG AA+ verified) */
+  --paper: #faf5eb;
+  --paper-alt: #f2ead9;
+  --card: #ffffff;
+  --ink: #121212;
+  --ink-muted: #3d3a35;
+
+  --xmas-red: #c81e25;
+  --xmas-red-dark: #991319;
+  --xmas-red-soft: #fde7e8;
+
+  --xmas-pine: #146b3a;
+  --xmas-pine-dark: #0d4a28;
+  --xmas-pine-soft: #e2f4e9;
+
+  --xmas-gold: #f4b400;
+  --xmas-gold-soft: #fef3c7;
+
+  /* Christmas Night Neo-Brutalist Console Tokens (default dark pine-charcoal) */
+  --background: #0f1511;
+  --foreground: #faf5eb;
+  --surface: #161f19;
+  --surface-elevated: #202d25;
+  --border: #3d5444;
+  --accent-star: #f4b400;
+  --accent-code: #2dd487;
+
+  color-scheme: light;
+  accent-color: var(--xmas-red);
+  scrollbar-color: var(--xmas-red) var(--paper-alt);
+}
+
+@theme inline {
+  /* Shell Palette */
+  --color-paper: var(--paper);
+  --color-paper-alt: var(--paper-alt);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-xmas-red: var(--xmas-red);
+  --color-xmas-red-dark: var(--xmas-red-dark);
+  --color-xmas-red-soft: var(--xmas-red-soft);
+
+  --color-xmas-pine: var(--xmas-pine);
+  --color-xmas-pine-dark: var(--xmas-pine-dark);
+  --color-xmas-pine-soft: var(--xmas-pine-soft);
+
+  --color-xmas-gold: var(--xmas-gold);
+  --color-xmas-gold-soft: var(--xmas-gold-soft);
+
+  /* Visualization Console Palette */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border: var(--border);
+  --color-star: var(--accent-star);
+  --color-code: var(--accent-code);
+
+  /* Typography */
+  --font-heading: var(--font-anton);
+  --font-sans: var(--font-space-grotesk);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  background-image: radial-gradient(
+    rgb(18 18 18 / 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+::selection {
+  background-color: var(--xmas-red);
+  color: #ffffff;
+}
+
+/* Targeted typography wrapping per modern-web-guidance */
+.balance-heading {
+  text-wrap: balance;
+}
+
+.pretty-copy {
+  text-wrap: pretty;
+}
+
+/* Fluid neo-brutalist poster titles (max <= 2.5x min for 200% zoom accessibility) */
+.hero-display-title {
+  font-size: clamp(2.75rem, 1.5rem + 5.8vw, 6.25rem);
+  line-height: 0.92;
+}
+
+.section-display-title {
+  font-size: clamp(2rem, 1.3rem + 3vw, 4rem);
+  line-height: 0.96;
+}
+
+.day-display-title {
+  font-size: clamp(2rem, 1.25rem + 3.2vw, 3.85rem);
+  line-height: 0.96;
+}
+
+/* Accessible skip link */
+.skip-link:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Festive candy-cane top accent stripe */
+.candy-cane-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--xmas-red) 0px,
+    var(--xmas-red) 12px,
+    var(--paper) 12px,
+    var(--paper) 22px,
+    var(--xmas-pine) 22px,
+    var(--xmas-pine) 34px,
+    var(--paper) 34px,
+    var(--paper) 44px
+  );
+}
+
+/* Diagonal fabric weave overlay inspired by Movember hero/sections */
+.brutalist-weave {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      currentColor 0,
+      currentColor 1px,
+      transparent 1px,
+      transparent 16px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      currentColor 0,
+      currentColor 1px,
+      transparent 1px,
+      transparent 16px
+    );
+}
+
+/* Neo-brutalist tactile motion helpers */
+.brutalist-lift {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brutalist-lift {
+    transition: none;
+  }
+}
+
+/* Scrolling festive marquee ribbon inspired by jbdev23.com */
+@keyframes aoc-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-aoc-marquee {
+  display: flex;
+  width: max-content;
+  animation: aoc-marquee 30s linear infinite;
+}
+
+.animate-aoc-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes aoc-float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(4deg);
+  }
+}
+
+.animate-aoc-float {
+  animation: aoc-float 6s ease-in-out infinite;
+}
+
+.animate-aoc-float-delayed {
+  animation: aoc-float 6s ease-in-out -3s infinite;
+}
+
+@keyframes aoc-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-aoc-spin {
+  animation: aoc-slow-spin 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aoc-marquee,
+  .animate-aoc-float,
+  .animate-aoc-float-delayed,
+  .animate-aoc-spin {
+    animation: none;
+  }
+}
+
+/* Component-specific Christmas Night Neo-Brutalist scope for all 21 visualizations */
+.viz-console {
+  color-scheme: only dark;
+  --background: #0f1511;
+  --foreground: #faf5eb;
+  --surface: #161f19;
+  --surface-elevated: #202d25;
+  --border: #3d5444;
+  --accent-star: #f4b400;
+  --accent-code: #2dd487;
+
+  /* Remap Tailwind cool slates to warm pine-charcoal & snow-parchment */
+  --color-slate-100: #faf5eb;
+  --color-slate-200: #ece6d8;
+  --color-slate-300: #d8d1c2;
+  --color-slate-400: #a8b5aa;
+  --color-slate-500: #7f9184;
+  --color-slate-600: #56695c;
+  --color-slate-700: #394d40;
+  --color-slate-800: #223027;
+  --color-slate-900: #141c17;
+  --color-slate-950: #0c120e;
+
+  /* Snap rounded panels/buttons to sharp neo-brutalist 0px (keeps rounded-full circular) */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+
+  background-color: var(--background);
+  color: var(--foreground);
+  accent-color: var(--accent-code);
+  scrollbar-color: var(--xmas-gold) var(--background);
+}
+
+/* Neo-brutalist tactile chrome inside visualization consoles */
+.viz-console > div {
+  border-width: 2px;
+}
+
+.viz-console [role="group"].border {
+  border-width: 2px;
+  border-color: var(--border);
+  box-shadow: 3px 3px 0 #050806;
+}
+
+.viz-console [role="group"] button[aria-pressed="true"] {
+  background-color: var(--xmas-red);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 2px #090e0b;
+}
+
+.viz-console :is(button, a):is(.bg-code, .bg-star) {
+  border: 2px solid #090e0b;
+  box-shadow: 3px 3px 0 #050806;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.viz-console :is(button, a):is(.bg-code, .bg-star):hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #050806;
+}
+
+.viz-console :is(button, a):is(.bg-code, .bg-star):active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #050806;
+}
+
+.viz-console button.border:not([aria-pressed]) {
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #050806;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viz-console :is(button, a):is(.bg-code, .bg-star) {
+    transition: none;
+  }
+
+  .viz-console :is(button, a):is(.bg-code, .bg-star):hover:not(:disabled),
+  .viz-console :is(button, a):is(.bg-code, .bg-star):active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.code-viewport {
+  color-scheme: only dark;
+  --color-slate-400: #a8b5aa;
+  --color-slate-500: #7f9184;
+  --color-slate-700: #394d40;
+  background-color: #101612;
+  color: #faf5eb;
+  accent-color: var(--accent-code);
+  scrollbar-color: var(--xmas-gold) #101612;
+}
+
+/* Native <details> disclosure styling with progressive enhancement */
+.code-disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+.code-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.code-disclosure > summary::before {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  flex-shrink: 0;
+  border-inline-end: 3px solid currentColor;
+  border-block-end: 3px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.code-disclosure[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.code-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.code-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-disclosure > summary::before {
+    transition: transform 0.2s ease;
+  }
+
+  .code-disclosure::details-content {
+    transition: block-size 0.25s ease, content-visibility 0.25s ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Forced Colors Mode support per modern-web-guidance */
+@media (forced-colors: active) {
+  body {
+    background-image: none;
+  }
+
+  .brutalist-weave,
+  .candy-cane-stripe {
+    background-image: none;
+  }
+
+  :where(a:any-link, button, summary):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+/* ============================================================================
+   PRESERVED VISUALIZATION ANIMATIONS & CONTROLS (Days 01 - 12)
+   Do not remove or alter semantics used by finished visualization components.
+   ============================================================================ */
+
+/* Accessible native <progress> bar styling (Christmas neo-brutalist gauge) */
+.aoc-progress {
+  appearance: none;
+  border: 2px solid var(--border);
+  overflow: clip;
+  border-radius: 0;
+  background: #0a0f0c;
+  box-shadow: 2px 2px 0 #050806;
+}
+
+.aoc-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.aoc-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #c81e25 0%, #f4b400 55%, #2dd487 100%);
+  border-radius: 0;
+  transition: inline-size 0.15s ease-out;
+}
+
+.aoc-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #c81e25 0%, #f4b400 55%, #2dd487 100%);
+  border-radius: 0;
+  transition: inline-size 0.15s ease-out;
+}
+
+/* Conveyor belt stripes & scanner beam (Pine-charcoal workshop theme) */
+.conveyor-belt {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    rgb(61 84 68 / 0.55) 0px,
+    rgb(61 84 68 / 0.55) 10px,
+    rgb(15 21 17 / 0.95) 10px,
+    rgb(15 21 17 / 0.95) 20px
+  );
+  background-size: 34px 34px;
+}
+
+@keyframes conveyor-scroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -34px 0;
+  }
+}
+
+@keyframes scanner-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Day 02 farm robot hop & arc animations */
+@keyframes robot-hop {
+  0% {
+    transform: translate(var(--hop-dx, 0px), 0px) scale(0.95, 1.05);
+  }
+  45% {
+    transform: translate(
+        calc(var(--hop-dx, 0px) * 0.48),
+        var(--hop-lift, -34px)
+      )
+      rotate(6deg) scale(1.04, 0.96);
+  }
+  84% {
+    transform: translate(0px, 3px) scale(1.07, 0.91);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1, 1);
+  }
+}
+
+@keyframes robot-idle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes jump-arc-draw {
+  from {
+    stroke-dashoffset: 480;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes track-slide {
+  from {
+    transform: translateX(var(--track-shift, 0px));
+  }
+  to {
+    transform: translateX(0px);
+  }
+}
+
+@keyframes tape-slide {
+  from {
+    transform: translateX(28px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateX(0px);
+    opacity: 1;
+  }
+}
+
+.robot-hop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: robot-hop var(--hop-dur, 380ms) cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+
+.robot-idle {
+  animation: robot-idle 1.8s ease-in-out infinite;
+}
+
+.jump-arc-draw {
+  stroke-dasharray: 480;
+  animation: jump-arc-draw var(--hop-dur, 380ms) ease-out both;
+}
+
+.track-slide {
+  animation: track-slide var(--hop-dur, 380ms) cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+
+.tape-slide {
+  animation: tape-slide var(--hop-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .conveyor-belt-moving {
+    animation: conveyor-scroll 0.65s linear infinite;
+  }
+
+  .scanner-beam-active {
+    animation: scanner-pulse 0.8s ease-in-out infinite;
+  }
+
+  .aoc-snow-flake {
+    animation: aoc-snow-fall var(--snow-dur, 9s) linear var(--snow-delay, 0s)
+      infinite;
+  }
+
+  .aoc-star-twinkle {
+    animation: aoc-twinkle var(--twinkle-dur, 2.6s) ease-in-out
+      var(--twinkle-delay, 0s) infinite;
+  }
+
+  .aoc-aurora-wave {
+    animation: aoc-aurora-drift 11s ease-in-out infinite alternate;
+  }
+
+  .aoc-steam-puff {
+    animation: aoc-steam-rise 2.4s ease-out var(--steam-delay, 0s) infinite;
+  }
+
+  .aoc-topper-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: aoc-topper-glow 2.2s ease-in-out infinite;
+  }
+
+  .aoc-firework-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: aoc-spark-burst 1.6s ease-out var(--spark-delay, 0s) infinite;
+  }
+}
+
+@keyframes aoc-snow-fall {
+  0% {
+    transform: translate(0px, -24px);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.75);
+  }
+  50% {
+    transform: translate(var(--snow-drift, 14px), 190px);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.75);
+  }
+  100% {
+    transform: translate(calc(var(--snow-drift, 14px) * -0.5), 400px);
+    opacity: 0;
+  }
+}
+
+@keyframes aoc-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes aoc-aurora-drift {
+  0% {
+    transform: translateX(-18px) scaleY(1);
+    opacity: 0.24;
+  }
+  50% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translateX(18px) scaleY(1.06);
+    opacity: 0.28;
+  }
+}
+
+@keyframes aoc-steam-rise {
+  0% {
+    transform: translate(0px, 0px) scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate(-22px, -36px) scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes aoc-topper-glow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes aoc-spark-burst {
+  0% {
+    transform: translate(0px, 0px) scale(0.3);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--spark-dx, 0px), var(--spark-dy, -24px))
+      scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aoc-progress::-webkit-progress-value {
+    transition: none;
+  }
+
+  .aoc-progress::-moz-progress-bar {
+    transition: none;
+  }
+}

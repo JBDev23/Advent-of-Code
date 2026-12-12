@@ -1,0 +1,276 @@
+KQW is -634,+704 from TQM
+EAR is -454,+158 from JPG
+BNZ is between EWD and SHG
+QRT is +398,-764 from VWG
+VCL is at 19522,17284
+BAB is -18,-154 from AFU
+DNR is -324,-666 from VWG
+EUL is +302,+584 from TSZ
+QWV is between YNQ and SMK
+ERA is at 22266,20910
+SHOVEL is between CJZ and NBW
+LNA is +236,-728 from QSS
+NQU is -248,+400 from SAZ
+UDP is between TCT and GPC
+LJB is between NNB and NRQ
+SWN is at 8428,18554
+GPC is between KVS and SVS
+LBR is -472,+118 from CLK
+RRQ is +290,-396 from GAT
+NCD is at 17162,19296
+PWA is -652,-206 from DLF
+CMZ is +0,+1 from MSG
+TPB is -152,-292 from EEH
+YAB is +436,-618 from PGB
+MMK is +494,+534 from JUG
+ZLM is -602,+218 from SMK
+UFY is between QRT and SLE
+NCZ is between SLE and PTZ
+UJE is -238,-356 from WEQ
+UAE is +64,-676 from CQD
+ZSE is -46,+506 from VCL
+GDY is +116,-554 from SDR
+PPM is -72,+200 from VNT
+BYM is +460,+256 from DTQ
+FKZ is at 21810,16332
+UHD is -114,-780 from SHG
+ELN is +364,-672 from BRJ
+EEH is at 16386,15344
+KZF is +210,-306 from EEH
+WEQ is +520,+636 from MCB
+UGW is -320,-748 from EEH
+SMK is at 10898,17772
+TSZ is +108,-304 from NHQ
+EVZ is +320,-610 from APE
+NHQ is at 13748,15786
+ZCF is between UCF and GYW
+TFR is between WYS and JNN
+TTT is +692,-424 from QSS
+JRT is at 12896,11678
+UQU is -556,+592 from UCF
+FJW is +694,-30 from WFD
+NVF is at 22826,9876
+EDB is +718,-16 from JQP
+FBB is between ERA and GPB
+BWR is +146,-528 from EPS
+UGP is -572,-594 from VNT
+KWK is -626,+196 from TSZ
+FPR is +734,+300 from JYV
+JVQ is -270,+120 from UDP
+ABZ is +40,-474 from NGA
+TVG is at 20838,19674
+PBN is between CKF and GGR
+ZZZ is -80,-596 from UAT
+EVN is -732,+376 from RBT
+LWK is between NPA and YME
+EQN is between PTZ and VWG
+JYV is -674,-266 from QLH
+NGA is -140,-604 from ZMN
+FED is -592,+610 from QYJ
+AFU is at 9364,21664
+DMN is -272,-256 from UWB
+PJS is -360,+556 from FUF
+NLU is at 23236,9676
+AAS is +168,-730 from EDB
+PMW is between ATT and HUY
+AMM is at 8228,9096
+GAT is +662,+96 from GFE
+LQZ is -500,-176 from UHD
+ZKZ is between NUJ and KQW
+KSP is between ATT and EEH
+VLD is between DTQ and LCY
+FKA is +682,+254 from APE
+JLT is between VLD and GFE
+MSZ is +522,-412 from STB
+DWG is +398,+386 from JYV
+GAV is +168,-546 from RFB
+PTZ is -614,-588 from SLE
+EWD is at 19440,14200
+SYL is +152,+140 from DLQ
+EPA is +456,+306 from PTZ
+LHQ is +482,+134 from SZH
+BRJ is between JVQ and UDP
+BNV is -616,+68 from MMK
+MAG is +516,+336 from PVK
+TSD is +276,+468 from NCZ
+DQU is at 8864,13810
+MAF is +206,+766 from LQZ
+CSD is -668,+278 from DQU
+UCF is at 12042,22384
+GFE is +290,-578 from EPB
+HBP is -382,-534 from TQM
+RMF is +146,-770 from WEQ
+UWB is between NYA and APE
+JNN is +506,+438 from GPB
+APE is at 21754,11482
+EDQ is at 16838,20334
+PVP is between X and ACM
+ARG is -180,-552 from RKD
+GYR is at 11908,19824
+HNF is +198,+616 from KQW
+AJN is -296,-508 from ASD
+SNP is +370,-324 from MHP
+NFL is -596,-22 from BNZ
+TQM is at 23472,13134
+YNQ is at 14080,19686
+NEK is between DQU and VCL
+SWT is between QSS and LQK
+MSG is -316,+100 from YAB
+DTD is +234,-520 from SHG
+PVK is between EPS and GYR
+VNT is between YQZ and HMT
+LCY is +584,+604 from RKD
+GGR is at 20616,23026
+MCB is at 13478,11846
+EPB is between RKD and DTQ
+DBM is -666,+706 from ZKZ
+CJR is -326,+162 from TSZ
+TUR is +56,+68 from GYW
+QPP is between NNB and GGR
+YWH is between GPC and SVS
+SZH is +512,-714 from NVF
+QZB is -132,-700 from LYH
+VJC is +62,-480 from LHQ
+SVS is at 13930,16386
+EBP is +444,+482 from LBR
+RBT is -404,-300 from FKZ
+CST is +550,-790 from VGB
+PMT is between SMK and ZLM
+MUK is at 11514,16620
+QSS is -404,+146 from HMT
+SDR is -568,+192 from ZZZ
+MHP is between NGP and CMZ
+PRT is +372,-222 from AFU
+VGB is +468,-100 from UTJ
+NYA is at 23690,13096
+HUY is +124,+480 from TPB
+KVS is at 12418,10546
+LQK is +194,+752 from VNT
+LCD is -240,+136 from DNR
+CRN is -730,-640 from UTJ
+WKH is -86,+292 from TSD
+PGB is -232,+116 from YLD
+BTK is +716,-150 from HLL
+NNB is between FUF and CQD
+YUJ is +268,-38 from ERA
+GPQ is -644,-540 from JUG
+SHG is at 19668,21066
+PUR is between ZSE and DQU
+BFU is +352,+26 from UWB
+DFJ is +520,-128 from DMN
+KVJ is -128,+522 from NCD
+WFZ is between EWD and UHD
+DLQ is +340,+480 from TVG
+WPW is between KSP and PMW
+FUF is +512,+736 from CQD
+RDU is between DQU and VQN
+CJZ is -62,-868 from DEF
+TCT is between SVS and GPC
+PFZ is +254,+56 from CJR
+STB is -252,+446 from EUL
+JUG is +478,+408 from EPS
+FMV is +452,+542 from GYR
+GLJ is -302,-326 from JQP
+LRU is between BAB and SWN
+SAZ is +400,+208 from FCB
+NQW is -666,+122 from APE
+HLL is at 13844,14894
+UDE is between TSQ and MCB
+UGG is between FUF and NRQ
+BTP is between TSQ and WEQ
+EPS is at 11016,10010
+UAT is +104,+210 from PVP
+ACM is at 10240,13410
+WFA is +624,+712 from AJN
+ZMN is at 10672,23024
+ATT is at 21208,10266
+BCA is +596,-412 from EPB
+NGC is -352,-426 from YME
+DLF is -518,-740 from RUR
+JUW is at 9640,16180
+WUL is -256,-42 from PHF
+KUG is at 10148,9076
+RMW is at 21268,16260
+UTJ is at 21850,19664
+YVD is +708,-456 from EWT
+PPV is +784,-410 from NLU
+DFK is -490,-444 from PTZ
+HMZ is +440,-306 from AFU
+NRQ is +712,+212 from GGR
+FCB is at 20640,8512
+VUF is -172,+22 from GGR
+YLD is +156,-44 from BMC
+GDA is -64,-90 from EEH
+EUC is +0,+264 from X
+JQP is between FBB and GPB
+JFH is +158,+546 from JCP
+LAN is +402,+202 from GDY
+RUR is between MUK and FKZ
+QFK is -142,+32 from PVK
+VQN is +592,+232 from VCL
+NUJ is -398,-526 from KQW
+LFM is -44,+616 from VNT
+BVV is at 12860,15220
+DTQ is at 13112,19420
+QYJ is between EUC and BVV
+QFE is -306,+608 from UCF
+MRJ is +500,-470 from LAG
+JRL is -636,-470 from AMM
+CKF is between CQD and UAE
+LSP is -204,+784 from QZB
+NZW is between WUL and EWD
+MVV is +734,+578 from SVS
+KQS is +636,-238 from BNZ
+WQF is -738,+770 from EUL
+DJM is +592,-186 from RMF
+EBP is at 11225,14176
+QLH is between EDQ and UTJ
+SGM is between TTT and YQZ
+GYW is at 18328,21758
+LAG is between NHQ and JPG
+JPG is +454,-552 from NHQ
+PHF is +516,+606 from SHG
+LSH is -14,+156 from ZLM
+DRV is -152,+288 from BCA
+CLV is between GYW and UCF
+HMT is at 9806,22902
+FLG is +604,+104 from UDE
+NPA is -700,+176 from NEK
+ASD is +688,-206 from RMW
+RKD is at 18226,23654
+WYS is between GPB and ERA
+LYH is +736,-276 from JRL
+VWG is at 12868,16062
+GVW is -412,-446 from KUG
+PKF is between JCP and JUG
+SSK is between QWV and PMT
+FGS is -706,+380 from SLE
+CQD is at 11300,21434
+SKR is +254,-540 from ZTT
+YFY is +26,-488 from YME
+EWT is +170,-710 from ABZ
+RMG is -70,-252 from APE
+DEF is +680,-766 from SYL
+BVD is -22,+360 from CLV
+ZTT is -638,+312 from ERA
+EKM is +748,-504 from EWD
+JHE is +66,-794 from LSH
+TSQ is -58,+550 from BTK
+NBW is +270,+340 from VJC
+WFD is between TQM and JRT
+GPB is at 19154,23994
+YME is between NEK and NPA
+FDQ is -230,+48 from FGS
+SLE is at 10002,12544
+YQZ is at 18434,14374
+VFR is +220,+28 from LJB
+BMC is -424,+498 from FED
+GHU is -756,-248 from JNN
+NCL is +794,-800 from HLL
+ZKV is +28,-430 from HMZ
+RFB is +340,-542 from DQU
+JGK is between TQM and KQW
+QFY is between BAB and SWN
+JCP is +366,-134 from JUG
+NGP is -636,-344 from LAN
+CLK is +184,-524 from SNP

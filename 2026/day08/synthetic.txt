@@ -1,0 +1,3 @@
+Seed: jdnferhc
+Password start: 1842
+Password length: 14
