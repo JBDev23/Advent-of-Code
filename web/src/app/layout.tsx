@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { CleanModeHide } from "@/components/CleanModeHide";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
@@ -90,11 +91,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${anton.variable} ${spaceGrotesk.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <SiteHeader />
+        <CleanModeHide>
+          <SiteHeader />
+        </CleanModeHide>
         <div id="main-content" className="flex-1">
           {children}
         </div>
-        <SiteFooter />
+        <CleanModeHide>
+          <SiteFooter />
+        </CleanModeHide>
       </body>
     </html>
   );

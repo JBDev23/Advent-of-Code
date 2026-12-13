@@ -699,23 +699,49 @@ def generate_day09(rng: random.Random) -> str:
     coarse_n = 16
     fine_n = coarse_n * 2
 
-    # Grow a connected subset of ~215 coarse cells (~84% of 256, leaving ~16% '#' blocks)
-    target_coarse = 215
-    active: set[tuple[int, int]] = {(coarse_n // 2, coarse_n // 2)}
-    frontier = list(active)
-    while len(active) < target_coarse and frontier:
-        r, c = rng.choice(frontier)
-        nbs = [
-            (r + dr, c + dc)
-            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1))
-            if 0 <= r + dr < coarse_n and 0 <= c + dc < coarse_n and (r + dr, c + dc) not in active
-        ]
-        if nbs:
-            nxt = rng.choice(nbs)
-            active.add(nxt)
-            frontier.append(nxt)
+    # Start from the full 16x16 coarse grid and carve out ~18 scattered '#' 2x2
+    # mounting-hole blocks while keeping the remaining coarse cells connected,
+    # so the PCB fills the entire 32x32 frame cleanly.
+    active: set[tuple[int, int]] = {
+        (r, c) for r in range(coarse_n) for c in range(coarse_n)
+    }
+    interior_candidates = [
+        (r, c)
+        for r in range(1, coarse_n - 1)
+        for c in range(1, coarse_n - 1)
+    ]
+    rng.shuffle(interior_candidates)
+
+    def _is_connected(cells: set[tuple[int, int]]) -> bool:
+        start = next(iter(cells))
+        seen = {start}
+        stack_c = [start]
+        while stack_c:
+            cr, cc = stack_c.pop()
+            for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                nb = (cr + dr, cc + dc)
+                if nb in cells and nb not in seen:
+                    seen.add(nb)
+                    stack_c.append(nb)
+        return len(seen) == len(cells)
+
+    removed = 0
+    for cand in interior_candidates:
+        if removed >= 18:
+            break
+        # Keep holes slightly spaced out for a cleaner PCB look
+        if any(
+            abs(cand[0] - hr) + abs(cand[1] - hc) <= 1
+            for hr in range(coarse_n)
+            for hc in range(coarse_n)
+            if (hr, hc) not in active
+        ):
+            continue
+        active.remove(cand)
+        if _is_connected(active):
+            removed += 1
         else:
-            frontier.remove((r, c))
+            active.add(cand)
 
     # Build a randomized spanning tree over `active` using randomized DFS
     root = sorted(active)[0]
@@ -796,17 +822,17 @@ def generate_day09(rng: random.Random) -> str:
         solved_grid[r][c] = _D9_DIRS_TO_TILE[frozenset(ds)]
         valid_cells.append((r, c))
 
-    # Mask cells to '.' while keeping Part 1 interesting (>5 passes, >100 deduced, >50 left)
-    # and Part 2 fast and non-trivial (15 <= DFS nodes <= 220).
-    for attempt in range(40):
-        mask_prob = 0.72 - attempt * 0.008
+    # Mask cells to '.' while keeping Part 1 visually rich (>=7 passes, >=340 deduced,
+    # majority of circuit reconstructed) and Part 2 fast and non-trivial (12 <= DFS nodes <= 240).
+    for attempt in range(120):
+        mask_prob = 0.62 - (attempt % 16) * 0.005
         puzzle = [row[:] for row in solved_grid]
         for r, c in valid_cells:
             if rng.random() < mask_prob:
                 puzzle[r][c] = "."
 
         passes, deduced, remaining = _d9_simplify_stats(puzzle)
-        if passes < 5 or deduced < 100 or remaining < 40:
+        if passes < 7 or deduced < 340 or remaining < 50 or remaining > 260:
             continue
 
         ok, nodes, _ = _d9_solve_with_limit(puzzle, max_nodes=240)
@@ -1050,80 +1076,150 @@ def _d11_run_forward(lines: list[str], start_acc: int = 2026) -> int:
 
 
 def generate_day11(rng: random.Random) -> str:
-    # Build ~120 instructions bottom-up while tracking exact Part 2 intervals so:
-    # - intervals never become empty
-    # - interval count grows smoothly past 80 (activating density-bin view)
-    #   while staying comfortably bounded (<= 450 intervals)
-    # - final valid ID count is realistic and non-trivial
+    # Build 120 instructions bottom-up while tracking exact Part 2 intervals so:
+    # - conditionals (~55-60%) are distributed evenly across the ENTIRE program
+    #   (including the first 30 lines shown first in Part 1!)
+    # - Part 1 has a rich mix of shifts, reflections, executed conditionals, and
+    #   skipped conditionals right from the opening instructions
+    # - Part 2 intervals widen beyond single points (real [a, b] segments) and
+    #   grow smoothly past MAX_EXACT_INTERVALS (80) while staying <= 400 intervals.
     num_instructions = 120
-    rev_lines: list[str] = []
-    intervals: list[tuple[int, int]] = [(2026, 2026)]
 
-    for step in range(num_instructions):
-        lo = intervals[0][0]
-        hi = intervals[-1][1]
-        mid = (lo + hi) // 2
-        count = len(intervals)
+    for _outer in range(40):
+        rev_lines: list[str] = []
+        intervals: list[tuple[int, int]] = [(2026, 2026)]
 
-        chosen_line: str | None = None
-        chosen_next: list[tuple[int, int]] | None = None
+        for step in range(num_instructions):
+            lo = intervals[0][0]
+            hi = intervals[-1][1]
+            count = len(intervals)
+            progress = step / max(1, num_instructions - 1)
+            # Smoothly rising cap so conditionals stay active through step 119
+            # (which becomes line 1 after reversing!).
+            soft_cap = int(12 + progress * 270)
+            hard_cap = 380
 
-        for _ in range(50):
-            # Decide instruction type based on current interval count
-            r = rng.random()
-            if count > 260 or r < 0.22:
-                # Unconditional shift or reflect (preserves interval count cleanly)
-                if rng.random() < 0.58:
-                    delta = rng.choice([-1, 1]) * rng.randint(15, 650)
-                    cand = f"acc = acc + {delta}"
+            want_cond = rng.random() < 0.58
+            chosen_line: str | None = None
+            chosen_next: list[tuple[int, int]] | None = None
+
+            for _ in range(60):
+                if not want_cond:
+                    if rng.random() < 0.56:
+                        delta = rng.choice([-1, 1]) * rng.randint(15, 750)
+                        cand = f"acc = acc + {delta}"
+                    else:
+                        center = rng.randint(-6000, 12000)
+                        cand = f"acc = {center} - acc"
                 else:
-                    # Keep numbers in a reasonable band around [-30000, 30000]
-                    center = rng.randint(-6000, 12000)
-                    cand = f"acc = {center} - acc"
+                    op_is_add = rng.random() < 0.56
+                    cmp_op = ">" if rng.random() < 0.5 else "<"
+
+                    if step < 20 and rng.random() < 0.5:
+                        # Early bottom-up steps: overlap/adjacent shift so reverse
+                        # branches merge into genuine multi-value [a, b] segments.
+                        sample_iv = rng.choice(intervals)
+                        span = max(1, sample_iv[1] - sample_iv[0] + 1)
+                        shift = rng.randint(1, min(span, 12))
+                        if cmp_op == ">":
+                            thresh = sample_iv[1]
+                            cand = f"acc = acc + {-shift} if acc > {thresh}"
+                        else:
+                            thresh = sample_iv[0]
+                            cand = f"acc = acc + {shift} if acc < {thresh}"
+                    elif count >= soft_cap:
+                        # Keep interval count bounded while STILL emitting realistic
+                        # conditionals (pick threshold near an outer interval or
+                        # within a couple thousand of the current band).
+                        edge_pick = rng.random()
+                        if edge_pick < 0.55:
+                            sample_iv = intervals[0] if cmp_op == "<" else intervals[-1]
+                            thresh = rng.randint(sample_iv[0] - 200, sample_iv[1] + 200)
+                        else:
+                            thresh = rng.randint(lo - 1500, hi + 1500)
+                        if op_is_add:
+                            delta = rng.choice([-1, 1]) * rng.randint(20, 480)
+                            cand = f"acc = acc + {delta} if acc {cmp_op} {thresh}"
+                        else:
+                            c_val = 2 * thresh + rng.choice([-1, 1]) * rng.randint(20, 400)
+                            cand = f"acc = {c_val} - acc if acc {cmp_op} {thresh}"
+                    else:
+                        sample_iv = rng.choice(intervals)
+                        thresh = rng.randint(sample_iv[0] - 25, sample_iv[1] + 25)
+                        if op_is_add:
+                            delta = rng.choice([-1, 1]) * rng.randint(15, 240)
+                            cand = f"acc = acc + {delta} if acc {cmp_op} {thresh}"
+                        else:
+                            c_val = 2 * thresh + rng.choice([-1, 1]) * rng.randint(15, 200)
+                            cand = f"acc = {c_val} - acc if acc {cmp_op} {thresh}"
+
+                nxt = _d11_reverse_step(intervals, cand)
+                if not nxt:
+                    continue
+                if len(nxt) > hard_cap:
+                    continue
+                if want_cond and count >= soft_cap and len(nxt) > count + 12:
+                    continue
+                if abs(nxt[0][0]) > 250_000 or abs(nxt[-1][1]) > 250_000:
+                    continue
+                # Prevent collapsing too early before crossing MAX_EXACT_INTERVALS (80)
+                if step < 75 and count < 100 and len(nxt) < count:
+                    continue
+                chosen_line = cand
+                chosen_next = nxt
+                break
+
+            if chosen_line is None or chosen_next is None:
+                delta = rng.choice([-1, 1]) * rng.randint(25, 350)
+                chosen_line = f"acc = acc + {delta}"
+                chosen_next = _d11_reverse_step(intervals, chosen_line)
+
+            rev_lines.append(chosen_line)
+            intervals = chosen_next
+
+        lines = list(reversed(rev_lines))
+
+        # Verify Part 1 forward behavior (especially the opening 30 lines!)
+        acc = 2026
+        first30_cond = 0
+        first30_exec = 0
+        first30_skip = 0
+        total_cond = 0
+        total_skip = 0
+        for idx, line in enumerate(lines):
+            ins = line.split("=")[1].split()
+            if len(ins) > 3:
+                total_cond += 1
+                cond = ins[4:]
+                passed = (acc > int(cond[2])) if cond[1] == ">" else (acc < int(cond[2]))
+                if idx < 30:
+                    first30_cond += 1
+                    if passed:
+                        first30_exec += 1
+                    else:
+                        first30_skip += 1
+                if not passed:
+                    total_skip += 1
+                if passed:
+                    acc = acc + int(ins[2]) if ins[1] == "+" else int(ins[0]) - acc
             else:
-                # Conditional instruction targeting the active range
-                op_is_add = rng.random() < 0.58
-                cmp_op = ">" if rng.random() < 0.5 else "<"
-                # Pick threshold near an active interval to trigger splits/merges
-                sample_iv = rng.choice(intervals)
-                thresh = rng.randint(sample_iv[0] - 8, sample_iv[1] + 8)
-                if op_is_add:
-                    # Larger shifts while growing (<150), smaller shifts later to induce merges
-                    mag = rng.randint(30, 190) if count < 150 else rng.randint(1, 30)
-                    delta = rng.choice([-1, 1]) * mag
-                    cand = f"acc = acc + {delta} if acc {cmp_op} {thresh}"
-                else:
-                    offset = rng.randint(25, 160) if count < 150 else rng.randint(1, 18)
-                    c_val = 2 * thresh + rng.choice([-1, 1]) * offset
-                    cand = f"acc = {c_val} - acc if acc {cmp_op} {thresh}"
+                acc = acc + int(ins[2]) if ins[1] == "+" else int(ins[0]) - acc
 
-            nxt = _d11_reverse_step(intervals, cand)
-            if not nxt:
-                continue
-            if len(nxt) > 420:
-                continue
-            if abs(nxt[0][0]) > 250_000 or abs(nxt[-1][1]) > 250_000:
-                continue
-            # Ensure intervals grow reliably until crossing MAX_EXACT_INTERVALS (80)
-            if count < 120 and len(nxt) < count:
-                continue
-            chosen_line = cand
-            chosen_next = nxt
-            break
+        total_ids = sum(e - s + 1 for s, e in intervals)
+        if (
+            acc != 0
+            and acc != 2026
+            and len(intervals) >= 95
+            and total_ids > len(intervals)
+            and total_cond >= 55
+            and total_skip >= 18
+            and first30_cond >= 12
+            and first30_exec >= 4
+            and first30_skip >= 4
+        ):
+            return "\n".join(lines)
 
-        if chosen_line is None or chosen_next is None:
-            delta = rng.choice([-1, 1]) * rng.randint(25, 300)
-            chosen_line = f"acc = acc + {delta}"
-            chosen_next = _d11_reverse_step(intervals, chosen_line)
-
-        rev_lines.append(chosen_line)
-        intervals = chosen_next
-
-    lines = list(reversed(rev_lines))
-    p1_val = _d11_run_forward(lines, 2026)
-    assert p1_val != 0 and p1_val != 2026
-    assert len(intervals) >= 90, f"Expected >= 90 intervals, got {len(intervals)}"
-    return "\n".join(lines)
+    raise RuntimeError("Failed to generate a balanced Day 11 program")
 
 
 # ---------------------------------------------------------------------------

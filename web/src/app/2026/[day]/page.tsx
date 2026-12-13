@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ChallengePartTabs } from "@/components/ChallengePartTabs";
+import { ChallengePageShell } from "@/components/ChallengePageShell";
 import {
   getAllChallenges2026,
   getChallengeDetail,
@@ -200,14 +200,17 @@ async function ChallengeDetailContent({
     ],
   };
 
-  return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+  const structuredData = (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+      }}
+    />
+  );
+
+  const chrome = (
+    <>
       <nav
         aria-label="Navegación entre retos"
         className="mb-8 flex flex-wrap items-center justify-between gap-4 text-sm"
@@ -284,9 +287,15 @@ async function ChallengeDetailContent({
           </p>
         </div>
       </header>
+    </>
+  );
 
-      <ChallengePartTabs challenge={challenge} />
-    </main>
+  return (
+    <ChallengePageShell
+      challenge={challenge}
+      structuredData={structuredData}
+      chrome={chrome}
+    />
   );
 }
 

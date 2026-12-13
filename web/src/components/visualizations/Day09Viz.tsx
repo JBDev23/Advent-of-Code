@@ -67,6 +67,13 @@ interface PassRecord {
   sampleCell: { i: number; j: number; tile: TraceTile };
 }
 
+interface Phase1Frame {
+  passNumber: number; // 1-based
+  fromOrder: number; // inclusive 1-based cellOrder start of this frame
+  upToOrder: number; // inclusive 1-based cellOrder end of this frame
+  sampleCell: { i: number; j: number; tile: TraceTile };
+}
+
 interface TimeTileStep {
   stepIndex: number; // 1-based within Phase 2
   i: number;
@@ -106,6 +113,7 @@ interface SimulationData {
   remainingDotsCount: number;
   knownFinalCount: number;
   passes: PassRecord[];
+  phase1Frames: Phase1Frame[] | null; // populated for medium canvas maps so Phase 1 animates smoothly
   deductionSteps: DeductionStep[]; // populated for small maps (isDetailed === true)
   timeTileSteps: TimeTileStep[]; // populated for small maps
   timeRowSteps: TimeRowStep[]; // populated for all maps
@@ -376,6 +384,9 @@ function parseAndSimulate(raw: string | null): SimulationData | null {
   // Phase 1: Exact mirror of simplify_circuit(grid) in 2026/day09/solution.py
   const passes: PassRecord[] = [];
   const deductionSteps: DeductionStep[] = [];
+  const useChunkedPhase1 = !isDetailed && totalCells <= 2500;
+  const phase1ChunkSize = 14;
+  const phase1Frames: Phase1Frame[] | null = useChunkedPhase1 ? [] : null;
   let deducedTotal = 0;
   let passNumber = 0;
 
@@ -383,6 +394,7 @@ function parseAndSimulate(raw: string | null): SimulationData | null {
     let changedInPass = 0;
     let sampleCell: { i: number; j: number; tile: TraceTile } | null = null;
     const nextPass = passNumber + 1;
+    const passDeductions: { order: number; i: number; j: number; tile: TraceTile }[] = [];
 
     for (let i = 0; i < rows; i++) {
       for (let j = 0; j < cols; j++) {
@@ -398,6 +410,9 @@ function parseAndSimulate(raw: string | null): SimulationData | null {
             cellOrder[idx] = deducedTotal;
             if (!sampleCell) {
               sampleCell = { i, j, tile };
+            }
+            if (useChunkedPhase1) {
+              passDeductions.push({ order: deducedTotal, i, j, tile });
             }
             if (isDetailed) {
               deductionSteps.push({
@@ -420,11 +435,29 @@ function parseAndSimulate(raw: string | null): SimulationData | null {
     }
 
     passNumber = nextPass;
+    if (phase1Frames) {
+      for (let k = 0; k < passDeductions.length; k += phase1ChunkSize) {
+        const sliceEnd = Math.min(passDeductions.length, k + phase1ChunkSize);
+        const firstItem = passDeductions[k];
+        const lastItem = passDeductions[sliceEnd - 1];
+        phase1Frames.push({
+          passNumber,
+          fromOrder: firstItem.order,
+          upToOrder: lastItem.order,
+          sampleCell: { i: lastItem.i, j: lastItem.j, tile: lastItem.tile },
+        });
+      }
+    }
+
     passes.push({
       passNumber,
       deducedCount: changedInPass,
       cumulativeDeduced: deducedTotal,
-      endStep: isDetailed ? deducedTotal : passNumber,
+      endStep: isDetailed
+        ? deducedTotal
+        : phase1Frames
+          ? phase1Frames.length
+          : passNumber,
       sampleCell: sampleCell!,
     });
   }
@@ -521,7 +554,11 @@ function parseAndSimulate(raw: string | null): SimulationData | null {
     });
   }
 
-  const phase1Steps = isDetailed ? deducedTotal : passes.length;
+  const phase1Steps = isDetailed
+    ? deducedTotal
+    : phase1Frames
+      ? phase1Frames.length
+      : passes.length;
   const phase2Steps = isDetailed ? timeTileSteps.length : rows;
 
   return {
@@ -540,6 +577,7 @@ function parseAndSimulate(raw: string | null): SimulationData | null {
     remainingDotsCount,
     knownFinalCount: cumulativeTiles,
     passes,
+    phase1Frames,
     deductionSteps,
     timeTileSteps,
     timeRowSteps,
@@ -559,9 +597,16 @@ function getCellCharAtPhase1(
 ): string {
   const init = sim.initialGrid[idx];
   if (init !== ".") return init;
+  if (phase1Cursor <= 0) return ".";
   if (sim.isDetailed) {
     const order = sim.cellOrder[idx];
     return order > 0 && order <= phase1Cursor ? sim.finalGrid[idx] : ".";
+  }
+  if (sim.phase1Frames) {
+    const frame = sim.phase1Frames[phase1Cursor - 1];
+    const upTo = frame ? frame.upToOrder : sim.deducedTotal;
+    const order = sim.cellOrder[idx];
+    return order > 0 && order <= upTo ? sim.finalGrid[idx] : ".";
   }
   const pass = sim.cellPass[idx];
   return pass > 0 && pass <= phase1Cursor ? sim.finalGrid[idx] : ".";
@@ -705,38 +750,70 @@ export function Day09Viz({ datasets }: Day09VizProps) {
   const inPhase2 = cursor > phase1Steps || (phase1Steps === 0 && cursor > 0);
 
   // Current pass info and deduced count
-  const { currentPassNumber, deducedSoFar, activeDeduction } = useMemo(() => {
-    if (!sim) {
-      return { currentPassNumber: 0, deducedSoFar: 0, activeDeduction: null };
-    }
-    if (phase1Cursor === 0) {
-      return { currentPassNumber: 0, deducedSoFar: 0, activeDeduction: null };
-    }
-    if (sim.isDetailed) {
-      const step = sim.deductionSteps[phase1Cursor - 1] ?? null;
+  const { currentPassNumber, deducedSoFar, activeDeduction, activePhase1Frame } =
+    useMemo(() => {
+      if (!sim) {
+        return {
+          currentPassNumber: 0,
+          deducedSoFar: 0,
+          activeDeduction: null,
+          activePhase1Frame: null as Phase1Frame | null,
+        };
+      }
+      if (phase1Cursor === 0) {
+        return {
+          currentPassNumber: 0,
+          deducedSoFar: 0,
+          activeDeduction: null,
+          activePhase1Frame: null as Phase1Frame | null,
+        };
+      }
+      if (sim.isDetailed) {
+        const step = sim.deductionSteps[phase1Cursor - 1] ?? null;
+        return {
+          currentPassNumber: step?.passNumber ?? sim.passes.length,
+          deducedSoFar: phase1Cursor,
+          activeDeduction: step,
+          activePhase1Frame: null as Phase1Frame | null,
+        };
+      }
+      if (sim.phase1Frames) {
+        const frame = sim.phase1Frames[phase1Cursor - 1] ?? null;
+        return {
+          currentPassNumber: frame?.passNumber ?? sim.passes.length,
+          deducedSoFar: frame?.upToOrder ?? sim.deducedTotal,
+          activeDeduction: frame
+            ? {
+                stepIndex: phase1Cursor,
+                passNumber: frame.passNumber,
+                i: frame.sampleCell.i,
+                j: frame.sampleCell.j,
+                tile: frame.sampleCell.tile,
+                obligatorias: [],
+                prohibidas: [],
+              }
+            : null,
+          activePhase1Frame: frame,
+        };
+      }
+      const pass = sim.passes[phase1Cursor - 1] ?? null;
       return {
-        currentPassNumber: step?.passNumber ?? sim.passes.length,
-        deducedSoFar: phase1Cursor,
-        activeDeduction: step,
+        currentPassNumber: pass?.passNumber ?? sim.passes.length,
+        deducedSoFar: pass?.cumulativeDeduced ?? sim.deducedTotal,
+        activeDeduction: pass
+          ? {
+              stepIndex: pass.endStep,
+              passNumber: pass.passNumber,
+              i: pass.sampleCell.i,
+              j: pass.sampleCell.j,
+              tile: pass.sampleCell.tile,
+              obligatorias: [],
+              prohibidas: [],
+            }
+          : null,
+        activePhase1Frame: null as Phase1Frame | null,
       };
-    }
-    const pass = sim.passes[phase1Cursor - 1] ?? null;
-    return {
-      currentPassNumber: pass?.passNumber ?? sim.passes.length,
-      deducedSoFar: pass?.cumulativeDeduced ?? sim.deducedTotal,
-      activeDeduction: pass
-        ? {
-            stepIndex: pass.endStep,
-            passNumber: pass.passNumber,
-            i: pass.sampleCell.i,
-            j: pass.sampleCell.j,
-            tile: pass.sampleCell.tile,
-            obligatorias: [],
-            prohibidas: [],
-          }
-        : null,
-    };
-  }, [sim, phase1Cursor]);
+    }, [sim, phase1Cursor]);
 
   // Phase 2 current time and counted tiles
   const { currentPrintTime, countedTilesSoFar, activeTimeTile, activeTimeRow } =
@@ -848,7 +925,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
     };
   }, [sim, inspectedCoords, phase1Cursor]);
 
-  // Canvas rendering for large 140x140 board
+  // Canvas rendering for medium (32x32) and large (140x140) boards
   useEffect(() => {
     if (!sim || sim.isDetailed) return;
     const canvas = canvasRef.current;
@@ -856,7 +933,8 @@ export function Day09Viz({ datasets }: Day09VizProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const cellSize = 5;
+    const maxDim = Math.max(sim.rows, sim.cols);
+    const cellSize = Math.max(5, Math.floor(640 / maxDim));
     const logicalW = sim.cols * cellSize;
     const logicalH = sim.rows * cellSize;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -872,13 +950,39 @@ export function Day09Viz({ datasets }: Day09VizProps) {
     ctx.fillStyle = "#0c120e";
     ctx.fillRect(0, 0, logicalW, logicalH);
 
+    // Subtle PCB grid for medium boards (e.g. 32x32)
+    if (cellSize >= 12) {
+      ctx.strokeStyle = "rgba(30, 58, 95, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= sim.rows; i++) {
+        const y = i * cellSize + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(logicalW, y);
+      }
+      for (let j = 0; j <= sim.cols; j++) {
+        const x = j * cellSize + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, logicalH);
+      }
+      ctx.stroke();
+    }
+
+    const baseLineWidth =
+      cellSize >= 12 ? Math.max(2.6, cellSize * 0.2) : 1.5;
+    const activeLineWidth =
+      cellSize >= 12 ? Math.max(3.4, cellSize * 0.26) : 2.1;
+
     for (let i = 0; i < sim.rows; i++) {
       const y = i * cellSize;
       const isRowCounted = inPhase2 && i < phase2Cursor;
       const isActiveRow = inPhase2 && i === phase2Cursor - 1;
 
       if (isActiveRow) {
-        ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
+        ctx.fillStyle = "rgba(251, 191, 36, 0.26)";
+        ctx.fillRect(0, y, logicalW, cellSize);
+      } else if (isRowCounted && cellSize >= 12) {
+        ctx.fillStyle = "rgba(52, 211, 153, 0.05)";
         ctx.fillRect(0, y, logicalW, cellSize);
       }
 
@@ -888,20 +992,58 @@ export function Day09Viz({ datasets }: Day09VizProps) {
         const ch = getCellCharAtPhase1(sim, idx, phase1Cursor);
 
         if (ch === "#") {
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+          if (cellSize >= 12) {
+            const pad = Math.max(1.5, cellSize * 0.1);
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(
+              x + pad,
+              y + pad,
+              cellSize - pad * 2,
+              cellSize - pad * 2,
+            );
+            const cx = x + cellSize * 0.5;
+            const cy = y + cellSize * 0.5;
+            const r = cellSize * 0.26;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = "#0f172a";
+            ctx.fill();
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = Math.max(1.2, cellSize * 0.07);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+          }
           continue;
         }
 
         if (ch === ".") {
-          ctx.fillStyle = "rgba(148, 163, 184, 0.14)";
-          ctx.fillRect(x + 2, y + 2, 1, 1);
+          if (cellSize >= 12) {
+            const cx = x + cellSize * 0.5;
+            const cy = y + cellSize * 0.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cellSize * 0.14, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "rgba(148, 163, 184, 0.2)";
+            ctx.fillRect(x + 2, y + 2, 1.2, 1.2);
+          }
           continue;
         }
 
         if (isTraceTile(ch)) {
           const pass = sim.cellPass[idx];
-          const isCurrentWave = !inPhase2 && pass > 0 && pass === currentPassNumber;
+          const order = sim.cellOrder[idx];
+          const isCurrentWave =
+            !inPhase2 &&
+            pass > 0 &&
+            (activePhase1Frame
+              ? order >= activePhase1Frame.fromOrder &&
+                order <= activePhase1Frame.upToOrder
+              : pass === currentPassNumber);
+
           if (isCurrentWave) {
             ctx.fillStyle = "rgba(251, 191, 36, 0.22)";
             ctx.fillRect(x, y, cellSize, cellSize);
@@ -917,9 +1059,15 @@ export function Day09Viz({ datasets }: Day09VizProps) {
           }
 
           ctx.strokeStyle = color;
-          ctx.lineWidth = isCurrentWave ? 2.1 : 1.5;
+          ctx.lineWidth = isCurrentWave ? activeLineWidth : baseLineWidth;
           ctx.lineCap = "round";
           drawCanvasTrace(ctx, ch, x, y, cellSize);
+
+          if (cellSize >= 14) {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+            ctx.lineWidth = Math.max(1, cellSize * 0.06);
+            drawCanvasTrace(ctx, ch, x, y, cellSize);
+          }
         }
       }
     }
@@ -928,7 +1076,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
     if (inPhase2 && phase2Cursor > 0 && phase2Cursor <= sim.rows) {
       const scanY = (phase2Cursor - 1) * cellSize;
       ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = cellSize >= 12 ? 2 : 1.5;
       ctx.beginPath();
       ctx.moveTo(0, scanY);
       ctx.lineTo(logicalW, scanY);
@@ -953,7 +1101,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
       ctx.stroke();
 
       ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = cellSize >= 12 ? 2 : 1.5;
       ctx.strokeRect(hx - 1, hy - 1, cellSize + 2, cellSize + 2);
     }
   }, [
@@ -962,6 +1110,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
     phase2Cursor,
     inPhase2,
     currentPassNumber,
+    activePhase1Frame,
     inspectedCoords,
     pinnedCell,
     hoveredCell,
@@ -1056,7 +1205,9 @@ export function Day09Viz({ datasets }: Day09VizProps) {
   const stepButtonLabel = !inPhase2
     ? sim.isDetailed
       ? "+1 deducción"
-      : "+1 pasada"
+      : sim.phase1Frames
+        ? "+1 bloque"
+        : "+1 pasada"
     : sim.isDetailed
       ? "+1 pista"
       : "+1 fila";
@@ -1258,7 +1409,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
               >
                 {isFinished ? "✓" : "2"}
               </span>
-              <span>calcular_tiempo</span>
+              <span>calculate_time</span>
               <span className="text-[11px] text-slate-400">
                 {NUMBER_FORMATTER.format(countedTilesSoFar)}/
                 {NUMBER_FORMATTER.format(sim.knownFinalCount)}
@@ -1656,7 +1807,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
               <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-3">
                 <div>
                   <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-star">
-                    calcular_tiempo · Fila i = {activeTimeRow.row}
+                    calculate_time · Fila i = {activeTimeRow.row}
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-400">
                     Escaneando columnas j = 0 .. {sim.cols - 1}
@@ -1719,7 +1870,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
                 </p>
                 <p className="mt-1 font-sans text-[11px] text-slate-300">
                   Pasa el ratón o haz clic sobre cualquier casilla de la placa para abrir{" "}
-                  <code className="font-mono text-code">evaluar_celda(i, j)</code>.
+                  <code className="font-mono text-code">evaluate_cell(i, j)</code>.
                 </p>
               </div>
             </>
@@ -1728,7 +1879,7 @@ export function Day09Viz({ datasets }: Day09VizProps) {
               <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-3">
                 <div>
                   <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-code">
-                    evaluar_celda(grid, i, j)
+                    evaluate_cell(grid, i, j)
                   </h3>
                   <p className="mt-0.5 text-xs text-slate-400">
                     {inspectedInfo

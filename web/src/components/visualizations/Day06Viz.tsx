@@ -1907,7 +1907,7 @@ export function Day06Viz({ datasets }: Day06VizProps) {
         <div className="flex flex-col gap-4 lg:col-span-5">
           {/* Bloque 1: Distribución de grados (Opción 2) + paso de código real */}
           <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex min-h-6 items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-foreground">
                 Distribución de grados{" "}
                 <code className="font-mono text-xs text-slate-400">
@@ -1960,7 +1960,7 @@ export function Day06Viz({ datasets }: Day06VizProps) {
             </div>
 
             {/* Estado literal del código Python */}
-            <div className="rounded-xl border border-border/70 bg-[#0c120e] p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+            <div className="flex min-h-[104px] flex-col justify-center rounded-xl border border-border/70 bg-[#0c120e] p-3 font-mono text-[11px] leading-relaxed text-slate-300">
               {snap.phase === "idle" ? (
                 <p className="text-slate-500">
                   # Listo para leer las conexiones del manual
@@ -2012,11 +2012,11 @@ export function Day06Viz({ datasets }: Day06VizProps) {
                     </span>
                   </p>
                   <p
-                    className={
+                    className={`truncate ${
                       snap.subStep === "mark"
                         ? "font-semibold text-rose-300"
                         : "text-slate-400"
-                    }
+                    }`}
                   >
                     to_remove = [{snap.currentRound.toRemove.slice(0, 5).join(", ")}
                     {snap.currentRound.toRemove.length > 5
@@ -2025,11 +2025,11 @@ export function Day06Viz({ datasets }: Day06VizProps) {
                     ]
                   </p>
                   <p
-                    className={
+                    className={`truncate ${
                       snap.subStep === "peel"
                         ? "font-semibold text-code"
                         : "text-slate-500"
-                    }
+                    }`}
                   >
                     pop(nodo) + connections[vecino].discard(nodo) → quedan{" "}
                     {NUMBER_FORMATTER.format(snap.currentRound.remainingAfter)}
@@ -2042,7 +2042,7 @@ export function Day06Viz({ datasets }: Day06VizProps) {
           {/* Bloque 2: Lupa SVG de adyacencia (Opción 1) */}
           {inspectedNodeId !== null ? (
             <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface p-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex min-h-6 items-center justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">
                     Lupa · Luz{" "}
@@ -2104,7 +2104,7 @@ export function Day06Viz({ datasets }: Day06VizProps) {
 
           {/* Bloque 3: Historial de capas peladas */}
           <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex min-h-6 items-center justify-between gap-2">
               <h3
                 id={`${baseId}-rounds-heading`}
                 className="text-sm font-semibold text-foreground"

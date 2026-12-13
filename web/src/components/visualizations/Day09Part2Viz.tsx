@@ -1162,7 +1162,7 @@ export function Day09Part2Viz({ datasets }: Day09Part2VizProps) {
     return sim.loopOrder[tracedLoopCount - 1] ?? -1;
   }, [sim, inPhase2, tracedLoopCount]);
 
-  // Canvas rendering for 140x140
+  // Canvas rendering for medium (32x32) and large (140x140) boards
   useEffect(() => {
     if (!sim || sim.isDetailed || !activeGrid) return;
     const canvas = canvasRef.current;
@@ -1170,7 +1170,8 @@ export function Day09Part2Viz({ datasets }: Day09Part2VizProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const cellSize = 5;
+    const maxDim = Math.max(sim.rows, sim.cols);
+    const cellSize = Math.max(5, Math.floor(640 / maxDim));
     const logicalW = sim.cols * cellSize;
     const logicalH = sim.rows * cellSize;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1183,6 +1184,28 @@ export function Day09Part2Viz({ datasets }: Day09Part2VizProps) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#0c120e";
     ctx.fillRect(0, 0, logicalW, logicalH);
+
+    if (cellSize >= 12) {
+      ctx.strokeStyle = "rgba(30, 58, 95, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= sim.rows; i++) {
+        const y = i * cellSize + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(logicalW, y);
+      }
+      for (let j = 0; j <= sim.cols; j++) {
+        const x = j * cellSize + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, logicalH);
+      }
+      ctx.stroke();
+    }
+
+    const baseWidth = cellSize >= 12 ? Math.max(2.6, cellSize * 0.2) : 1.5;
+    const tracedWidth = cellSize >= 12 ? Math.max(3.2, cellSize * 0.24) : 1.85;
+    const dimWidth = cellSize >= 12 ? Math.max(2.0, cellSize * 0.14) : 1.2;
+    const emphasisWidth = cellSize >= 12 ? Math.max(3.6, cellSize * 0.27) : 2.2;
 
     const isErrorNode =
       currentNode !== null &&
@@ -1207,44 +1230,75 @@ export function Day09Part2Viz({ datasets }: Day09Part2VizProps) {
         }
 
         if (code === CODE_OBS) {
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+          if (cellSize >= 12) {
+            const pad = Math.max(1.5, cellSize * 0.1);
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(
+              x + pad,
+              y + pad,
+              cellSize - pad * 2,
+              cellSize - pad * 2,
+            );
+            const cx = x + cellSize * 0.5;
+            const cy = y + cellSize * 0.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cellSize * 0.26, 0, Math.PI * 2);
+            ctx.fillStyle = "#0f172a";
+            ctx.fill();
+            ctx.strokeStyle = "#64748b";
+            ctx.lineWidth = Math.max(1.2, cellSize * 0.07);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+          }
           continue;
         }
 
         if (code === CODE_DOT) {
-          ctx.fillStyle = isHighlighted
-            ? "rgba(251, 191, 36, 0.75)"
-            : "rgba(148, 163, 184, 0.16)";
-          ctx.fillRect(x + 1.5, y + 1.5, 2, 2);
+          if (cellSize >= 12) {
+            const cx = x + cellSize * 0.5;
+            const cy = y + cellSize * 0.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cellSize * 0.14, 0, Math.PI * 2);
+            ctx.fillStyle = isHighlighted
+              ? "rgba(251, 191, 36, 0.85)"
+              : "rgba(148, 163, 184, 0.28)";
+            ctx.fill();
+          } else {
+            ctx.fillStyle = isHighlighted
+              ? "rgba(251, 191, 36, 0.75)"
+              : "rgba(148, 163, 184, 0.16)";
+            ctx.fillRect(x + 1.5, y + 1.5, 2, 2);
+          }
           continue;
         }
 
         if (isTraceCode(code)) {
           let color = "#38bdf8";
-          let width = 1.5;
+          let width = baseWidth;
 
           if (inPhase2 && sim.solutionGrid) {
             const lp = sim.cellLoopPos[idx];
             if (lp >= 0 && lp < tracedLoopCount) {
               color = getLoopGradientColor(lp, totalLoop);
-              width = 1.85;
+              width = tracedWidth;
             } else {
               color = "#1e293b";
-              width = 1.2;
+              width = dimWidth;
             }
           } else {
             // Search mode
             if (isHighlighted && isErrorNode) {
               color = "#fb7185";
-              width = 2.2;
+              width = emphasisWidth;
             } else if (
               currentNode?.decision &&
               currentNode.decision.i === i &&
               currentNode.decision.j === j
             ) {
               color = "#fbbf24";
-              width = 2.2;
+              width = emphasisWidth;
             } else if (initCode === code) {
               color = "#10b981";
             } else {
@@ -1265,7 +1319,7 @@ export function Day09Part2Viz({ datasets }: Day09Part2VizProps) {
       const mx = currentNode.mrvCell.j * cellSize;
       const my = currentNode.mrvCell.i * cellSize;
       ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = cellSize >= 12 ? 2.5 : 2;
       ctx.strokeRect(mx - 2, my - 2, cellSize + 4, cellSize + 4);
     }
 
@@ -1277,7 +1331,7 @@ export function Day09Part2Viz({ datasets }: Day09Part2VizProps) {
       ctx.arc(
         hj * cellSize + cellSize / 2,
         hi * cellSize + cellSize / 2,
-        3.5,
+        cellSize >= 12 ? Math.max(4, cellSize * 0.25) : 3.5,
         0,
         Math.PI * 2,
       );

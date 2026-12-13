@@ -27,6 +27,8 @@ import type { ChallengeDetail, PartKey } from "@/lib/challenges";
 
 interface ChallengePartTabsProps {
   challenge: ChallengeDetail;
+  initialPart?: PartKey;
+  clean?: boolean;
 }
 
 const PART_TABS: { key: PartKey; label: string; stars: string }[] = [
@@ -34,8 +36,12 @@ const PART_TABS: { key: PartKey; label: string; stars: string }[] = [
   { key: "part2", label: "Parte 2", stars: "★★" },
 ];
 
-export function ChallengePartTabs({ challenge }: ChallengePartTabsProps) {
-  const [activePart, setActivePart] = useState<PartKey>("part1");
+export function ChallengePartTabs({
+  challenge,
+  initialPart = "part1",
+  clean = false,
+}: ChallengePartTabsProps) {
+  const [activePart, setActivePart] = useState<PartKey>(initialPart);
   const baseId = useId();
 
   const dayLabel = String(challenge.day).padStart(2, "0");
@@ -62,6 +68,151 @@ export function ChallengePartTabs({ challenge }: ChallengePartTabsProps) {
       setActivePart("part2");
       document.getElementById(`${baseId}-tab-part2`)?.focus();
     }
+  }
+
+  const visualizationFrame = (
+    <div
+      data-export-stage={clean ? "true" : undefined}
+      className={`border-4 border-ink bg-[#0f1511] ${
+        activePart === "part1"
+          ? "shadow-[8px_8px_0_var(--color-xmas-red)]"
+          : "shadow-[8px_8px_0_var(--color-xmas-pine)]"
+      }`}
+    >
+      {/* Neo-Brutalist Holiday Terminal Bezel */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-3 border-ink bg-ink px-4 py-2.5 text-paper">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-block h-3 w-3 border-2 border-paper bg-xmas-red"
+          />
+          <span
+            aria-hidden="true"
+            className="inline-block h-3 w-3 border-2 border-paper bg-xmas-gold"
+          />
+          <span
+            aria-hidden="true"
+            className="inline-block h-3 w-3 border-2 border-paper bg-xmas-pine"
+          />
+          <span className="ml-1 font-mono text-xs font-black uppercase tracking-widest text-paper">
+            Consola Visual · Día {dayLabel} · {currentLabel}
+          </span>
+        </div>
+
+        <span
+          className={`border-2 px-2 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider ${
+            activePart === "part1"
+              ? "border-paper bg-xmas-red text-white"
+              : "border-ink bg-xmas-gold text-ink"
+          }`}
+        >
+          {activePart === "part1" ? "★ Parte 1 · Live" : "★★ Parte 2 · Live"}
+        </span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="candy-cane-stripe h-1.5 w-full border-b-2 border-ink"
+      />
+
+      {/* Scoped Dark Stage preserving all 21 finished visualizations */}
+      <div className="viz-console p-2.5 sm:p-4">
+        {challenge.day === 1 ? (
+          <Day01Viz
+            key={activePart}
+            datasets={challenge.datasets}
+            mode={activePart === "part1" ? "most" : "least"}
+          />
+        ) : challenge.day === 2 ? (
+          <Day02Viz
+            key={activePart}
+            datasets={challenge.datasets}
+            mode={activePart === "part1" ? "sequence" : "greedy"}
+          />
+        ) : challenge.day === 3 ? (
+          <Day03Viz
+            key={activePart}
+            datasets={challenge.datasets}
+            mode={activePart === "part1" ? "aligned" : "rotated"}
+          />
+        ) : challenge.day === 4 ? (
+          <Day04Viz
+            key={activePart}
+            datasets={challenge.datasets}
+            mode={activePart === "part1" ? "per-barcode" : "giant-barcode"}
+          />
+        ) : challenge.day === 5 ? (
+          activePart === "part1" ? (
+            <Day05Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day05Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 6 ? (
+          activePart === "part1" ? (
+            <Day06Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day06Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 7 ? (
+          activePart === "part1" ? (
+            <Day07Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day07Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 8 ? (
+          activePart === "part1" ? (
+            <Day08Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day08Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 9 ? (
+          activePart === "part1" ? (
+            <Day09Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day09Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 10 ? (
+          activePart === "part1" ? (
+            <Day10Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day10Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 11 ? (
+          activePart === "part1" ? (
+            <Day11Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day11Part2Viz key={activePart} datasets={challenge.datasets} />
+          )
+        ) : challenge.day === 12 ? (
+          activePart === "part1" ? (
+            <Day12Viz key={activePart} datasets={challenge.datasets} />
+          ) : (
+            <Day12Part2Viz key={activePart} />
+          )
+        ) : (
+          <div className="flex min-h-72 flex-col items-center justify-center border-2 border-dashed border-border bg-surface/50 p-8 text-center">
+            <p className="font-mono text-xs uppercase tracking-widest text-code">
+              Zona de visualización · Día {dayLabel} · {currentLabel}
+            </p>
+            <p className="mt-2 max-w-md text-sm text-slate-300">
+              {isEmpty
+                ? "Reto todavía vacío. Aquí se renderizará la visualización cuando esté implementado."
+                : `Aquí montaremos la animación paso a paso de la ${currentLabel} de este día.`}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  if (clean) {
+    return (
+      <section
+        aria-label={`Visualización · Día ${dayLabel} · ${currentLabel}`}
+        className="w-full"
+      >
+        {visualizationFrame}
+      </section>
+    );
   }
 
   return (
@@ -205,157 +356,7 @@ export function ChallengePartTabs({ challenge }: ChallengePartTabsProps) {
             </span>
           </div>
 
-          <div
-            className={`border-4 border-ink bg-[#0f1511] ${
-              activePart === "part1"
-                ? "shadow-[8px_8px_0_var(--color-xmas-red)]"
-                : "shadow-[8px_8px_0_var(--color-xmas-pine)]"
-            }`}
-          >
-            {/* Neo-Brutalist Holiday Terminal Bezel */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b-3 border-ink bg-ink px-4 py-2.5 text-paper">
-              <div className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-3 w-3 border-2 border-paper bg-xmas-red"
-                />
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-3 w-3 border-2 border-paper bg-xmas-gold"
-                />
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-3 w-3 border-2 border-paper bg-xmas-pine"
-                />
-                <span className="ml-1 font-mono text-xs font-black uppercase tracking-widest text-paper">
-                  Consola Visual · Día {dayLabel} · {currentLabel}
-                </span>
-              </div>
-
-              <span
-                className={`border-2 px-2 py-0.5 font-mono text-[11px] font-black uppercase tracking-wider ${
-                  activePart === "part1"
-                    ? "border-paper bg-xmas-red text-white"
-                    : "border-ink bg-xmas-gold text-ink"
-                }`}
-              >
-                {activePart === "part1" ? "★ Parte 1 · Live" : "★★ Parte 2 · Live"}
-              </span>
-            </div>
-            <div
-              aria-hidden="true"
-              className="candy-cane-stripe h-1.5 w-full border-b-2 border-ink"
-            />
-
-            {/* Scoped Dark Stage preserving all 21 finished visualizations */}
-            <div className="viz-console p-2.5 sm:p-4">
-              {challenge.day === 1 ? (
-                <Day01Viz
-                  key={activePart}
-                  datasets={challenge.datasets}
-                  mode={activePart === "part1" ? "most" : "least"}
-                />
-              ) : challenge.day === 2 ? (
-                <Day02Viz
-                  key={activePart}
-                  datasets={challenge.datasets}
-                  mode={activePart === "part1" ? "sequence" : "greedy"}
-                />
-              ) : challenge.day === 3 ? (
-                <Day03Viz
-                  key={activePart}
-                  datasets={challenge.datasets}
-                  mode={activePart === "part1" ? "aligned" : "rotated"}
-                />
-              ) : challenge.day === 4 ? (
-                <Day04Viz
-                  key={activePart}
-                  datasets={challenge.datasets}
-                  mode={activePart === "part1" ? "per-barcode" : "giant-barcode"}
-                />
-              ) : challenge.day === 5 ? (
-                activePart === "part1" ? (
-                  <Day05Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day05Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 6 ? (
-                activePart === "part1" ? (
-                  <Day06Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day06Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 7 ? (
-                activePart === "part1" ? (
-                  <Day07Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day07Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 8 ? (
-                activePart === "part1" ? (
-                  <Day08Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day08Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 9 ? (
-                activePart === "part1" ? (
-                  <Day09Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day09Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 10 ? (
-                activePart === "part1" ? (
-                  <Day10Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day10Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 11 ? (
-                activePart === "part1" ? (
-                  <Day11Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day11Part2Viz
-                    key={activePart}
-                    datasets={challenge.datasets}
-                  />
-                )
-              ) : challenge.day === 12 ? (
-                activePart === "part1" ? (
-                  <Day12Viz key={activePart} datasets={challenge.datasets} />
-                ) : (
-                  <Day12Part2Viz key={activePart} />
-                )
-              ) : (
-                <div className="flex min-h-72 flex-col items-center justify-center border-2 border-dashed border-border bg-surface/50 p-8 text-center">
-                  <p className="font-mono text-xs uppercase tracking-widest text-code">
-                    Zona de visualización · Día {dayLabel} · {currentLabel}
-                  </p>
-                  <p className="mt-2 max-w-md text-sm text-slate-300">
-                    {isEmpty
-                      ? "Reto todavía vacío. Aquí se renderizará la visualización cuando esté implementado."
-                      : `Aquí montaremos la animación paso a paso de la ${currentLabel} de este día.`}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
+          {visualizationFrame}
         </section>
 
         {/* 03 · Código */}

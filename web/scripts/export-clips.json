@@ -1,0 +1,95 @@
+[
+  {
+    "day": 2,
+    "part": 1,
+    "label": "Día 02 · Parte 1",
+    "dataset": "input",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 3,
+    "part": 2,
+    "label": "Día 03 · Parte 2",
+    "dataset": "input",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 4,
+    "part": 2,
+    "label": "Día 04 · Parte 2",
+    "dataset": "input",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 6,
+    "part": 1,
+    "label": "Día 06 · Parte 1 (7×7 enredado)",
+    "dataset": "7x7",
+    "clicks": [
+      "Enredado"
+    ],
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 8,
+    "part": 1,
+    "label": "Día 08 · Parte 1",
+    "dataset": "example",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 9,
+    "part": 2,
+    "label": "Día 09 · Parte 2",
+    "dataset": "input",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 10,
+    "part": 1,
+    "label": "Día 10 · Parte 1",
+    "dataset": "example",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 11,
+    "part": 2,
+    "label": "Día 11 · Parte 2",
+    "dataset": "input",
+    "speed": "4x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  },
+  {
+    "day": 12,
+    "part": 1,
+    "label": "Día 12 · Parte 1",
+    "dataset": "input",
+    "speed": "25x",
+    "durationSec": 6,
+    "warmupMs": 300,
+    "autoPlay": true
+  }
+]
